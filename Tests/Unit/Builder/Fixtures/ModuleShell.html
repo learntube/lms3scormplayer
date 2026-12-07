@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Safety &quot;basics&quot; &lt;/script&gt;</title>
+  <link rel="stylesheet" href="lib/shell.css">
+  <link rel="stylesheet" href="lib/module.css">
+  <link rel="stylesheet" href="lib/custom.css">
+  <style>:root { --shell-accent: #1d4ed8; }</style>
+</head>
+<body>
+<div class="shell-app">
+  <header class="shell-bar shell-bar--top">
+    <div class="shell-bar__start">
+      <button type="button" class="shell-button shell-menu-open" aria-label="Menü" title="Menü" aria-expanded="false" aria-controls="shell-menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <p class="shell-heading"><span class="shell-heading__module">Safety &quot;basics&quot; &lt;/script&gt;</span><span class="shell-heading__page">Welcome</span></p>
+    </div>
+    <div class="shell-bar__center">
+      <button type="button" class="shell-button shell-fullscreen" aria-label="Vollbild" title="Vollbild"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+    <div class="shell-nav">
+      <button type="button" class="shell-button shell-previous" aria-label="Zurück" title="Zurück" disabled><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <p class="shell-position" aria-live="polite"><span class="shell-position__short" aria-hidden="true">1 / 3</span><span class="shell-sr">Seite 1 von 3</span></p>
+      <button type="button" class="shell-button shell-next" aria-label="Weiter" title="Weiter"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </header>
+  <main class="shell-stage">
+    <section class="shell-page" data-page="1" id="shell-page-1" aria-label="Welcome" tabindex="-1">
+<h2>Welcome</h2><p>First page</p>
+    </section>
+    <section class="shell-page" data-page="2" id="shell-page-2" aria-label="Fire &amp; &lt;safety&gt;" tabindex="-1" hidden>
+<p>Second page</p>
+    </section>
+    <section class="shell-page" data-page="3" id="shell-page-3" aria-label="Seite 3" tabindex="-1" hidden>
+<p>Third page</p>
+    </section>
+  </main>
+  <footer class="shell-bar shell-bar--bottom">
+    <div class="shell-progress" aria-hidden="true"><span style="width: 33.3333%"></span></div>
+    <div class="shell-nav">
+      <button type="button" class="shell-button shell-previous" aria-label="Zurück" title="Zurück" disabled><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <p class="shell-position"><span class="shell-position__short" aria-hidden="true">1 / 3</span><span class="shell-sr">Seite 1 von 3</span></p>
+      <button type="button" class="shell-button shell-next" aria-label="Weiter" title="Weiter"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </footer>
+  <div class="shell-backdrop" hidden></div>
+  <nav class="shell-menu" id="shell-menu" aria-label="Seiten" hidden>
+    <div class="shell-menu__head">
+      <p class="shell-menu__title">Seiten</p>
+      <button type="button" class="shell-button shell-menu-close" aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <ol class="shell-menu__list">
+      <li><button type="button" class="shell-menu__item shell-menu__item--level1" data-index="0" aria-current="true"><span class="shell-menu__mark"></span><span class="shell-menu__text">Welcome</span><span class="shell-sr"> (aktuelle Seite)</span></button></li>
+      <li><button type="button" class="shell-menu__item shell-menu__item--level2" data-index="1"><span class="shell-menu__mark"></span><span class="shell-menu__text">Fire &amp; &lt;safety&gt;</span><span class="shell-sr"></span></button></li>
+      <li><button type="button" class="shell-menu__item shell-menu__item--level3" data-index="2"><span class="shell-menu__mark"></span><span class="shell-menu__text">Seite 3</span><span class="shell-sr"></span></button></li>
+    </ol>
+  </nav>
+</div>
+<script>window.LMS3_SHELL = {"title":"Safety \"basics\" \u003C/script\u003E","version":3,"total":3,"completion":"last","pages":[{"title":"Welcome","level":1},{"title":"Fire \u0026 \u003Csafety\u003E","level":2},{"title":"Seite 3","level":3}],"labels":{"menu":"Menü","menuTitle":"Seiten","close":"Schließen","previous":"Zurück","next":"Weiter","fullscreen":"Vollbild","page":"Seite %d","position":"Seite %1$d von %2$d","visited":"besucht","current":"aktuelle Seite"}};</script>
+<script src="lib/scorm.js"></script>
+<script src="lib/shell.js"></script>
+<script src="lib/quiz.js"></script>
+</body>
+</html>

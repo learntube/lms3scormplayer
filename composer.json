@@ -1,0 +1,54 @@
+{
+  "name": "lms3/lms3scormplayer",
+  "type": "typo3-cms-extension",
+  "description": "Plays SCORM 1.2 and SCORM 2004 packages on TYPO3 pages and stores where each logged-in learner stopped, completion, status, score and time. Guests can use packages without a login.",
+  "homepage": "https://www.lms3scorm.com/scorm-player",
+  "license": "GPL-2.0-or-later",
+  "support": {
+    "docs": "https://docs.typo3.org/p/lms3/lms3scormplayer/main/en-us/",
+    "issues": "https://github.com/learntube/lms3scormplayer/issues",
+    "source": "https://github.com/learntube/lms3scormplayer"
+  },
+  "keywords": [
+    "TYPO3 CMS",
+    "E-Learning",
+    "LMS3",
+    "SCORM",
+    "Scorm Player"
+  ],
+  "authors": [
+    {
+      "name": "Stefan Ramaker",
+      "email": "sramaker@learntube.de",
+      "role": "Project lead"
+    }
+  ],
+  "require": {
+    "php": "^8.2",
+    "ext-mbstring": "*",
+    "ext-simplexml": "*",
+    "ext-zip": "*",
+    "typo3/cms-core": "^14.3",
+    "typo3/cms-extbase": "^14.3",
+    "typo3/cms-fluid": "^14.3",
+    "typo3/cms-frontend": "^14.3"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^11"
+  },
+  "autoload": {
+    "psr-4": {
+      "LMS3\\Lms3scormplayer\\": "Classes/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "LMS3\\Lms3scormplayer\\Tests\\": "Tests/"
+    }
+  },
+  "extra": {
+    "typo3/cms": {
+      "extension-key": "lms3scormplayer"
+    }
+  }
+}

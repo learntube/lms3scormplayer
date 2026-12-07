@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<xliff version="1.0">
+    <file source-language="en" target-language="de" datatype="plaintext" original="messages" date="2026-11-14T12:00:00Z" product-name="lms3scormplayer">
+        <header/>
+        <body>
+            <trans-unit id="player.unavailable.package">
+                <source>This learning module is not available at the moment.</source>
+                <target>Dieses Lernmodul ist zurzeit nicht verfügbar.</target>
+            </trans-unit>
+            <trans-unit id="player.unavailable.login">
+                <source>Please log in to open this learning module.</source>
+                <target>Bitte melden Sie sich an, um dieses Lernmodul zu öffnen.</target>
+            </trans-unit>
+            <trans-unit id="player.next">
+                <source>Continue</source>
+                <target>Weiter</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

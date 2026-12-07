@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" target-language="pt_BR" datatype="plaintext" original="EXT:lms3scormplayer/Resources/Private/Language/locallang.xlf" date="2026-12-04T11:04:53Z" product-name="lms3scormplayer">
+		<header/>
+		<body>
+			<trans-unit id="player.unavailable.package" resname="player.unavailable.package">
+				<source>This learning module is not available at the moment.</source>
+				<target>Este módulo de aprendizagem não está disponível no momento.</target>
+			</trans-unit>
+			<trans-unit id="player.unavailable.login" resname="player.unavailable.login">
+				<source>Please log in to open this learning module.</source>
+				<target>Entre na sua conta para abrir este módulo de aprendizagem.</target>
+			</trans-unit>
+			<trans-unit id="player.next" resname="player.next">
+				<source>Continue</source>
+				<target>Continuar</target>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

@@ -1,0 +1,37 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+
+<f:asset.script identifier="scorm12" priority="true" nonce="{f:security.nonce()}">
+  window.API = new Scorm12API(settings);
+  lms3OrderedSaves(window.API);
+
+  window.API.on("LMSInitialize", function() {
+    API.LMSSetValue('cmi.core.lesson_location', lesson_location);
+    API.LMSSetValue('cmi.suspend_data', suspend_data);
+  });
+
+  // scorm-again reports "completed" by itself while a package has not set
+  // cmi.core.lesson_status. Tell the server once the package set the status
+  // itself: only then does a reported completion count. A header, because
+  // the terminate commit skips settings.requestHandler. Registered before the
+  // listener below, so the commit of that very change carries it.
+  window.API.on('LMSSetValue.cmi.core.lesson_status', function(CMIElement, value) {
+    API.settings.xhrHeaders['X-LMS3-Status-Set-By-Module'] = '1';
+  });
+
+  // Save every change right away. false: not the runtime's terminate commit,
+  // which would mark a package without a status of its own as "completed"
+  window.API.on('LMSSetValue.cmi.*', function(CMIElement, value) {
+    API.storeData(false);
+  });
+
+  // The end of the session when the learner leaves the page: after the package, see JavaScript.html
+  lms3EndSessionOnLeave(window.API, { setValue: 'LMSSetValue', finish: 'LMSFinish', exit: 'cmi.core.exit' });
+
+  window.API.on("LMSSetValue.cmi.core.lesson_status", function(CMIElement, value) {
+    if (value == "completed" || value == "passed") {
+      lms3ShowNextLink();
+    }
+  });
+</f:asset.script>
+
+</html>

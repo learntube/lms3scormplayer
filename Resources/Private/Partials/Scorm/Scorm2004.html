@@ -1,0 +1,32 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+
+<f:asset.script identifier="scorm2004" priority="true" nonce="{f:security.nonce()}">
+  window.API_1484_11 = new Scorm2004API(settings);
+  lms3OrderedSaves(window.API_1484_11);
+
+  // Save every change right away (false: not the terminate commit, see Scorm12.html)
+  window.API_1484_11.on('SetValue.cmi.*', function(CMIElement, value) {
+    API_1484_11.storeData(false);
+  });
+
+  window.API_1484_11.on('Initialize', function(CMIElement, value) {
+    // Only what was saved: an empty value is refused by the runtime and leaves an error for the package
+    if (lesson_location !== '') {
+      window.API_1484_11.SetValue('cmi.location', lesson_location);
+    }
+    if (suspend_data !== '') {
+      window.API_1484_11.SetValue('cmi.suspend_data', suspend_data);
+    }
+  });
+
+  // The end of the session when the learner leaves the page: after the package, see JavaScript.html
+  lms3EndSessionOnLeave(window.API_1484_11, { setValue: 'SetValue', finish: 'Terminate', exit: 'cmi.exit' });
+
+  window.API_1484_11.on("SetValue.cmi.completion_status", function(CMIElement, value) {
+    if (value == "completed") {
+      lms3ShowNextLink();
+    }
+  });
+</f:asset.script>
+
+</html>

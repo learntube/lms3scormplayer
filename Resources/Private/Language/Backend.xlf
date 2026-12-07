@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" datatype="plaintext" original="EXT:lms3scormplayer/Resources/Private/Language/Backend.xlf" date="2026-11-16T12:00:00Z" product-name="lms3scormplayer">
+        <header/>
+        <body>
+            <trans-unit id="settings.scormpackage.title" resname="settings.scormpackage.title">
+                <source>SCORM player</source>
+            </trans-unit>
+            <trans-unit id="settings.scormpackage.package" resname="settings.scormpackage.package">
+                <source>SCORM package</source>
+            </trans-unit>
+            <trans-unit id="settings.scormpackage.runtimemode" resname="settings.scormpackage.runtimemode">
+                <source>Who uses the player</source>
+            </trans-unit>
+            <trans-unit id="settings.scormpackage.runtimemode.description" resname="settings.scormpackage.runtimemode.description">
+                <source>Logged-in learners: the place in the module and the results are saved on the server. Guests: the place is kept in the browser of the visitor, the server saves nothing. All visitors: logged-in learners as the first choice, everyone else as a guest.</source>
+            </trans-unit>
+            <trans-unit id="settings.scormpackage.runtimemode.1" resname="settings.scormpackage.runtimemode.1">
+                <source>Logged-in learners (frontend users)</source>
+            </trans-unit>
+            <trans-unit id="settings.scormpackage.runtimemode.2" resname="settings.scormpackage.runtimemode.2">
+                <source>Guests (without a login; also logged-in users are guests here)</source>
+            </trans-unit>
+            <trans-unit id="settings.scormpackage.runtimemode.3" resname="settings.scormpackage.runtimemode.3">
+                <source>All visitors (logged-in learners saved, everyone else as a guest)</source>
+            </trans-unit>
+            <trans-unit id="settings.scormpackage.frameHeight" resname="settings.scormpackage.frameHeight">
+                <source>Height of the player (pixels)</source>
+            </trans-unit>
+            <trans-unit id="settings.scormpackage.frameHeight.description" resname="settings.scormpackage.frameHeight.description">
+                <source>Empty: 1024 pixels. On a phone at most as high as the window.</source>
+            </trans-unit>
+            <trans-unit id="settings.scormpackage.fitContent" resname="settings.scormpackage.fitContent">
+                <source>Fit the height to the content</source>
+            </trans-unit>
+            <trans-unit id="settings.scormpackage.fitContent.description" resname="settings.scormpackage.fitContent.description">
+                <source>The player grows and shrinks with the module, at least 300 pixels. For modules that scroll like a web page. Modules that fill the window (most authoring tools) keep the height above. Only for packages served from this website.</source>
+            </trans-unit>
+            <trans-unit id="settings.scormpackage.link" resname="settings.scormpackage.link">
+                <source>Link after completion</source>
+            </trans-unit>
+            <trans-unit id="settings.scormpackage.link.description" resname="settings.scormpackage.link.description">
+                <source>Shown above the player once the learner has completed the module, e.g. to the next page of a course. Empty: no link.</source>
+            </trans-unit>
+            <trans-unit id="settings.scormpackage.linkLabel" resname="settings.scormpackage.linkLabel">
+                <source>Text of the link</source>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<T3DataStructure>
+    <sheets>
+        <sDEF>
+            <ROOT>
+                <TCEforms>
+                    <sheetTitle>LLL:EXT:lms3scormplayer/Resources/Private/Language/Backend.xlf:settings.scormpackage.title</sheetTitle>
+                </TCEforms>
+                <type>array</type>
+                <el>
+                    <settings.scrompackage>
+                        <label>LLL:EXT:lms3scormplayer/Resources/Private/Language/Backend.xlf:settings.scormpackage.package</label>
+                        <config>
+                            <type>group</type>
+                            <maxitems>1</maxitems>
+                            <minitems>1</minitems>
+                            <size>1</size>
+                            <allowed>tx_lms3scormplayer_domain_model_scormpackage</allowed>
+                        </config>
+                    </settings.scrompackage>
+                    <settings.runtimemode>
+                        <label>LLL:EXT:lms3scormplayer/Resources/Private/Language/Backend.xlf:settings.scormpackage.runtimemode</label>
+                        <config>
+                            <type>select</type>
+                            <renderType>selectSingle</renderType>
+                            <items type="array">
+                                <numIndex index="0" type="array">
+                                    <label>LLL:EXT:lms3scormplayer/Resources/Private/Language/Backend.xlf:settings.scormpackage.runtimemode.1</label>
+                                    <value>fe</value>
+                                </numIndex>
+                                <numIndex index="1" type="array">
+                                    <label>LLL:EXT:lms3scormplayer/Resources/Private/Language/Backend.xlf:settings.scormpackage.runtimemode.2</label>
+                                    <value>nonfe</value>
+                                </numIndex>
+                                <numIndex index="2" type="array">
+                                    <label>LLL:EXT:lms3scormplayer/Resources/Private/Language/Backend.xlf:settings.scormpackage.runtimemode.3</label>
+                                    <value>all</value>
+                                </numIndex>
+                            </items>
+                            <maxitems>1</maxitems>
+                            <minitems>1</minitems>
+                        </config>
+                        <description>LLL:EXT:lms3scormplayer/Resources/Private/Language/Backend.xlf:settings.scormpackage.runtimemode.description</description>
+                    </settings.runtimemode>
+                    <settings.frameHeight>
+                        <label>LLL:EXT:lms3scormplayer/Resources/Private/Language/Backend.xlf:settings.scormpackage.frameHeight</label>
+                        <description>LLL:EXT:lms3scormplayer/Resources/Private/Language/Backend.xlf:settings.scormpackage.frameHeight.description</description>
+                        <config>
+                            <type>number</type>
+                            <size>6</size>
+                            <range>
+                                <lower>200</lower>
+                                <upper>3000</upper>
+                            </range>
+                            <default>1024</default>
+                        </config>
+                    </settings.frameHeight>
+                    <settings.fitContent>
+                        <label>LLL:EXT:lms3scormplayer/Resources/Private/Language/Backend.xlf:settings.scormpackage.fitContent</label>
+                        <description>LLL:EXT:lms3scormplayer/Resources/Private/Language/Backend.xlf:settings.scormpackage.fitContent.description</description>
+                        <config>
+                            <type>check</type>
+                            <renderType>checkboxToggle</renderType>
+                            <default>0</default>
+                        </config>
+                    </settings.fitContent>
+                    <settings.link>
+                        <label>LLL:EXT:lms3scormplayer/Resources/Private/Language/Backend.xlf:settings.scormpackage.link</label>
+                        <description>LLL:EXT:lms3scormplayer/Resources/Private/Language/Backend.xlf:settings.scormpackage.link.description</description>
+                        <config>
+                            <type>link</type>
+                            <allowedTypes>page,url,record</allowedTypes>
+                        </config>
+                    </settings.link>
+                    <settings.linkLabel>
+                        <label>LLL:EXT:lms3scormplayer/Resources/Private/Language/Backend.xlf:settings.scormpackage.linkLabel</label>
+                        <config>
+                            <type>input</type>
+                            <size>40</size>
+                            <eval>trim</eval>
+                        </config>
+                    </settings.linkLabel>
+                </el>
+            </ROOT>
+        </sDEF>
+    </sheets>
+</T3DataStructure>

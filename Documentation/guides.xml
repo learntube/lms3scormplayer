@@ -1,0 +1,24 @@
+<guides xmlns="https://www.phpdoc.org/guides" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="https://www.phpdoc.org/guides ../vendor/phpdocumentor/guides-cli/resources/schema/guides.xsd"
+        links-are-relative="true"
+        default-code-language="php"
+>
+    <extension class="\T3Docs\Typo3DocsTheme\DependencyInjection\Typo3DocsThemeExtension"
+               project-home="https://www.lms3scorm.com/scorm-player"
+               project-repository="https://github.com/learntube/lms3scormplayer"
+               project-issues="https://github.com/learntube/lms3scormplayer/issues"
+               edit-on-github="learntube/lms3scormplayer"
+               edit-on-github-branch="main"
+               interlink-shortcode="lms3/lms3scormplayer"
+               typo3-core-preferred="14.3"
+               report-issue="none"
+               check-link-text="true"
+               check-headline-anchors="true"
+               confval-fields="Path"
+    />
+    <project title="LMS3 SCORM Player"
+             release="14.0.4"
+             version="14.0"
+             copyright="since 2021 by Learntube GmbH"
+    />
+</guides>

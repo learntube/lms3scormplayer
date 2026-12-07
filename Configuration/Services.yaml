@@ -1,0 +1,34 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  LMS3\Lms3scormplayer\:
+    resource: '../Classes/*'
+    exclude:
+      - '../Classes/{Domain/Model,Event}/*'
+      # made with new: an exception, and the folder of one package being built
+      - '../Classes/Builder/{BuildException,PackageFolder}.php'
+
+  connection.scormpackage:
+    class: 'TYPO3\CMS\Core\Database\Connection'
+    factory:
+      - '@TYPO3\CMS\Core\Database\ConnectionPool'
+      - 'getConnectionForTable'
+    arguments:
+      - 'tx_lms3scormplayer_domain_model_scormpackage'
+
+  LMS3\Lms3scormplayer\Service\ScormPackageService:
+    arguments:
+      $connection: '@connection.scormpackage'
+
+  # the package builder of the add-ons (PDF slideshows, Creator), also for makeInstance
+  LMS3\Lms3scormplayer\Builder\PackagePublisher:
+    public: true
+
+  LMS3\Lms3scormplayer\Builder\ModuleShell:
+    public: true
+
+  LMS3\Lms3scormplayer\Builder\ScormPackageWriter:
+    public: true

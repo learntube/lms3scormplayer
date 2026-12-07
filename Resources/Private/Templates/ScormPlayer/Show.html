@@ -1,0 +1,22 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+
+<f:if condition="{unavailable}">
+    <f:then>
+        <p class="scorm-player-message scorm-player-message-{unavailable}"><f:translate key="player.unavailable.{unavailable}" /></p>
+    </f:then>
+    <f:else>
+        <f:comment>The link to go on, shown once the package is completed (lms3ShowNextLink): only when the element names one</f:comment>
+        <f:if condition="{settings.link}">
+            <f:variable name="linkText" value="{f:if(condition: settings.linkLabel, then: settings.linkLabel, else: '{f:translate(key: \'player.next\')}')}" />
+            <f:comment>shown at once for a learner who completed the package before (completed), else when the package reports it</f:comment>
+            <div class="container scorm-next-link"{f:if(condition: completed, else: ' style="display: none;"')}>
+                <div class="row">
+                    <f:link.typolink parameter="{settings.link}" title="{linkText}" class="btn btn-primary" additionalAttributes="{role: 'Button'}">{linkText}</f:link.typolink>
+                </div>
+            </div>
+        </f:if>
+
+        <iframe class="col border-0 m-0 p-0 scorm-player-frame" frameborder="0" width="100%" height="{frame.height}px" src="{package.startFile}" allow="fullscreen; autoplay" title="{package.name}"{f:if(condition: frame.fitContent, then: ' data-scorm-fit-content="1"')}></iframe>
+        <f:render partial="Scorm/JavaScript" arguments="{_all}" />
+    </f:else>
+</f:if>

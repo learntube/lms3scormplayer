@@ -1,0 +1,16 @@
+plugin.tx_lms3scormplayer_scormplayeriframe {
+    view {
+        templateRootPath = EXT:lms3scormplayer/Resources/Private/Templates/
+        partialRootPath = EXT:lms3scormplayer/Resources/Private/Partials/
+        layoutRootPath = EXT:lms3scormplayer/Resources/Private/Layouts/
+    }
+    persistence {
+        storagePid =
+    }
+    settings {
+        extractedScormPackagesPath = scorm
+        # domain for iframe if want use different than current domain
+        # add with proto (https:// or http://)
+        iframeDomain = 
+    }
+}

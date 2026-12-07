@@ -1,0 +1,444 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:asset.script identifier="scorm-again" src="EXT:lms3scormplayer/Resources/Public/JavaScript/scorm-again.js" priority="true" nonce="{f:security.nonce()}" />
+<f:comment>
+    The values of "javascript" are complete JavaScript string literals with their quotes, made by the controller
+    (ScormPlayerController::javaScriptString). The saved state of a learner comes from the package or,
+    for a guest, from a cookie: it must never be printed between quotes here.
+</f:comment>
+<f:asset.script identifier="scorm-settings" priority="true" nonce="{f:security.nonce()}">
+    let settings = {
+        autocommit: true,
+        autocommitSeconds: 60,
+        dataCommitFormat: 'json',
+        commitRequestDataType: 'application/json;charset=UTF-8',
+        autoProgress: false,
+        logLevel: 4,
+        mastery_override: false,
+        lmsCommitUrl: <f:format.raw>{javascript.lmsCommitUrl}</f:format.raw>,
+        // Sent with every commit, see Scorm12.html
+        xhrHeaders: {},
+    };
+    let lesson_location = <f:format.raw>{javascript.lessonLocation}</f:format.raw>;
+    let suspend_data = <f:format.raw>{javascript.suspendData}</f:format.raw>;
+
+    // A guest's place in the module is kept in the browser (local storage), one entry per package.
+    // Cookies hold about 4 KB each, less than the state of many modules, and travel with every request.
+    // With local storage nothing is sent to the server for a guest, unless an extension asks for the saves
+    // of guests (below). A browser that does not allow local storage
+    // keeps the cookies the server sets; the state of such cookies is taken over once.
+    const lms3GuestKey = <f:format.raw>{javascript.guestStorageKey}</f:format.raw>;
+    // An extension asked for the saves of guests (AnnounceGuestSavesEvent): the browser sends them, with a
+    // random name for the guest that it keeps with the state of the package. Never a name of a person.
+    const lms3GuestSaves = <f:format.raw>{javascript.guestSaves}</f:format.raw>;
+    let lms3Guest = '';
+    function lms3RandomName() {
+        return (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '' + Math.random() + Math.random())
+            .replace(/[^A-Za-z0-9]/g, '').slice(0, 32);
+    }
+    const lms3GuestStorage = (function () {
+        if (lms3GuestKey === '') {
+            return null;
+        }
+        try {
+            window.localStorage.setItem(lms3GuestKey + '.test', '1');
+            window.localStorage.removeItem(lms3GuestKey + '.test');
+            return window.localStorage;
+        } catch (error) {
+            return null;
+        }
+    })();
+    function lms3KeepGuestState(location, suspendData) {
+        const state = {
+            location: String(location || ''),
+            suspend: String(suspendData || ''),
+            saved: Date.now(),
+        };
+        if (lms3Guest !== '') {
+            state.guest = lms3Guest;
+        }
+        try {
+            lms3GuestStorage.setItem(lms3GuestKey, JSON.stringify(state));
+        } catch (error) {
+            // the storage is full: the place of this visit is not kept
+        }
+    }
+    if (lms3GuestStorage !== null) {
+        let kept = null;
+        try {
+            kept = JSON.parse(lms3GuestStorage.getItem(lms3GuestKey) || 'null');
+        } catch (error) {
+            kept = null;
+        }
+        if (kept !== null && typeof kept === 'object' && typeof kept.guest === 'string'
+            && kept.guest.length >= 16 && kept.guest.length <= 32 && /^[A-Za-z0-9]+$/.test(kept.guest)) {
+            lms3Guest = kept.guest;
+        }
+        if (lms3GuestSaves && lms3Guest === '') {
+            lms3Guest = lms3RandomName();
+        }
+        if (kept !== null && typeof kept === 'object') {
+            lesson_location = typeof kept.location === 'string' ? kept.location : '';
+            suspend_data = typeof kept.suspend === 'string' ? kept.suspend : '';
+        } else if (lesson_location !== '' || suspend_data !== '') {
+            // the state the server read from the cookies of an earlier visit
+            lms3KeepGuestState(lesson_location, suspend_data);
+        }
+        // without an address the runtime answers a save itself, see lms3OrderedSaves
+        if (!lms3GuestSaves) {
+            settings.lmsCommitUrl = false;
+        }
+    } else if (lms3GuestSaves && lms3GuestKey !== '') {
+        // nowhere to keep a name: the guest is a new one with every visit of the page
+        lms3Guest = lms3RandomName();
+    }
+    // The package goes on where the learner left it, or starts from the beginning
+    const lms3Resumed = lesson_location !== '' || suspend_data !== '';
+
+    // This visit of the page: a name for it, and the time the page was the one in front (a tab in the
+    // background or a minimised window does not count)
+    const lms3Visit = {
+        id: lms3RandomName(),
+        saves: 0,
+        inFront: 0,
+        inFrontSince: document.visibilityState === 'visible' ? Date.now() : null,
+        seconds: function () {
+            const now = this.inFrontSince === null ? 0 : Date.now() - this.inFrontSince;
+            return Math.round((this.inFront + now) / 1000);
+        },
+    };
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') {
+            lms3Visit.inFrontSince = Date.now();
+        } else if (lms3Visit.inFrontSince !== null) {
+            lms3Visit.inFront += Date.now() - lms3Visit.inFrontSince;
+            lms3Visit.inFrontSince = null;
+        }
+    });
+
+    // One save request at a time. The player saves after every change and a package asks for saves
+    // itself: several requests at once are answered in any order, and a late answer with an older
+    // state would replace the newer one. A save asked for while one is on its way is sent after it,
+    // with the state of that moment. The save at the end of a session (terminate) is not held back.
+    // While the page is being left (lms3EndSessionOnLeave) no answer comes back any more, and a save that
+    // waits for one is never sent: then a commit of the package goes out at once, and the saves after every
+    // single value are left to the save at the end of the session. Out of order is no harm then: the server
+    // keeps the save with the highest number of the visit.
+    function lms3OrderedSaves(api) {
+        const storeData = api.storeData.bind(api);
+        // saves asked for, and how many of them the last request sent carried
+        let asked = 0;
+        let sent = 0;
+        // Every save tells which visit of the page it belongs to and how long the package was open
+        // in front so far: the player adds up the visits to the time a learner spent with it
+        const store = function (terminateCommit) {
+            sent = asked;
+            if (lms3GuestStorage !== null) {
+                lms3KeepGuestState(api.cmi.core ? api.cmi.core.lesson_location : api.cmi.location, api.cmi.suspend_data);
+            }
+            api.settings.xhrHeaders['X-LMS3-Visit'] = lms3Visit.id;
+            api.settings.xhrHeaders['X-LMS3-Visit-Seconds'] = String(lms3Visit.seconds());
+            // numbered: the last save of a visit is sent without waiting, an older one may arrive after it
+            api.settings.xhrHeaders['X-LMS3-Save'] = String(++lms3Visit.saves);
+            api.settings.xhrHeaders['X-LMS3-Resumed'] = lms3Resumed ? '1' : '0';
+            if (lms3GuestSaves && lms3Guest !== '') {
+                api.settings.xhrHeaders['X-LMS3-Guest'] = lms3Guest;
+                if (lms3GuestStorage !== null) {
+                    // the state is kept here: the server sets no cookies for it
+                    api.settings.xhrHeaders['X-LMS3-Guest-Storage'] = 'local';
+                }
+            }
+            return storeData(terminateCommit);
+        };
+        let running = null;
+        let waiting = null;
+        // a commit the package asked for (LMSCommit, Commit), see api.lms3Leaving
+        let commitOfModule = false;
+        // saves left out while the page was being left
+        let leftOut = false;
+        const start = function () {
+            running = store(false).finally(function () {
+                running = null;
+            });
+            return running;
+        };
+        ['LMSCommit', 'Commit'].forEach(function (name) {
+            if (typeof api[name] !== 'function') {
+                return;
+            }
+            const commit = api[name];
+            api[name] = function () {
+                commitOfModule = true;
+                try {
+                    return commit.apply(api, arguments);
+                } finally {
+                    commitOfModule = false;
+                }
+            };
+        });
+        api.lms3Leaving = false;
+        // a save with the state of now, not held back
+        api.lms3SaveNow = function () {
+            leftOut = false;
+            return store(false);
+        };
+        // the page came back from the back/forward cache: the saves go on as before
+        api.lms3Back = function () {
+            api.lms3Leaving = false;
+            if (leftOut && api.isInitialized()) {
+                leftOut = false;
+                api.storeData(false);
+            }
+        };
+        api.storeData = function (terminateCommit) {
+            asked++;
+            if (terminateCommit) {
+                return store(true);
+            }
+            if (api.lms3Leaving) {
+                if (commitOfModule || typeof api.settings.lmsCommitUrl !== 'string') {
+                    // a commit of the package, or a guest whose state stays in the browser (no request)
+                    return api.lms3SaveNow();
+                }
+                leftOut = true;
+                if (lms3GuestStorage !== null) {
+                    lms3KeepGuestState(api.cmi.core ? api.cmi.core.lesson_location : api.cmi.location, api.cmi.suspend_data);
+                }
+                return Promise.resolve({ result: 'true', errorCode: 0 });
+            }
+            if (running === null) {
+                return start();
+            }
+            if (waiting === null) {
+                waiting = running.then(function () {}, function () {}).then(function () {
+                    waiting = null;
+                    // a save sent in the meantime without waiting (the end of the session) carried it already
+                    if (sent === asked) {
+                        return { result: 'true', errorCode: 0 };
+                    }
+                    return start();
+                });
+            }
+            return waiting;
+        };
+    }
+
+    // The end of the session when the learner leaves the page or reloads it. A package ends the session
+    // itself, with the last values it sets (place, suspend data, time, status, exit), in its own beforeunload,
+    // pagehide or unload, and the browser runs these after the same events of this page. So the player does
+    // not end the session first: every later call of the package would be refused ("101: General Exception"
+    // in the console, and SCORM 2004 drops the values). On pagehide, after every beforeunload, the player
+    // saves what was set so far, with the exit "suspend" when the package did not set an exit. It ends the
+    // session itself only when the package did not: once the frames of the package were unloaded.
+    // names: the functions and the exit element of the API, e.g. LMSSetValue, LMSFinish, cmi.core.exit
+    function lms3EndSessionOnLeave(api, names) {
+        let exitOfModule = false;
+        let ownExit = false;
+        api.on(names.setValue + '.' + names.exit, function () {
+            if (!ownExit) {
+                exitOfModule = true;
+            }
+        });
+        const finish = function () {
+            if (api.isInitialized()) {
+                api[names.finish]('');
+            }
+        };
+        // the frames of the page and their frames, as far as a script of this page can reach them
+        const framesOf = function (win, found) {
+            for (let i = 0; i < win.frames.length; i++) {
+                try {
+                    const frame = win.frames[i];
+                    // a frame of another website throws
+                    if (frame.document) {
+                        found.push(frame);
+                        framesOf(frame, found);
+                    }
+                } catch (error) {
+                    // no package of this player in it
+                }
+            }
+            return found;
+        };
+        window.addEventListener('pagehide', function (event) {
+            // not started yet, or ended by the package
+            if (!api.isInitialized()) {
+                return;
+            }
+            api.lms3Leaving = true;
+            if (!exitOfModule) {
+                ownExit = true;
+                api[names.setValue](names.exit, 'suspend');
+                ownExit = false;
+            }
+            const frames = event.persisted ? [] : framesOf(window, []);
+            if (event.persisted || frames.length > 0) {
+                api.lms3SaveNow();
+            }
+            if (event.persisted) {
+                // kept in the back/forward cache: the session goes on when the page is shown again
+                return;
+            }
+            if (frames.length === 0) {
+                finish();
+                return;
+            }
+            // the browser unloads the frames after this page: the package may still end the session there
+            let left = frames.length;
+            frames.forEach(function (frame) {
+                frame.addEventListener('unload', function () {
+                    left--;
+                    if (left === 0) {
+                        finish();
+                    }
+                });
+            });
+        });
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                api.lms3Back();
+            }
+        });
+    }
+
+    // "Fit the height to the content": the frame follows the height of the module, at least 300 pixels. Only
+    // for a module of this website (the browser does not let a page look into a frame of another one). A module
+    // that grows with its frame (100vh and a margin) would grow without end: after ten steps up in a row the
+    // frame stays as it is.
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('iframe[data-scorm-fit-content]').forEach(function (frame) {
+            let stepsUp = 0;
+            const fit = function () {
+                let root = null;
+                try {
+                    root = frame.contentDocument ? frame.contentDocument.documentElement : null;
+                } catch (error) {
+                    return;
+                }
+                if (root === null) {
+                    return;
+                }
+                // the height of the content: the body with its margins (the document itself is never lower than
+                // the frame, so it could only grow)
+                const body = frame.contentDocument.body;
+                let content = root.scrollHeight;
+                if (body) {
+                    const style = frame.contentWindow.getComputedStyle(body);
+                    content = Math.ceil(body.getBoundingClientRect().height + parseFloat(style.marginTop) + parseFloat(style.marginBottom));
+                }
+                const height = Math.max(300, content);
+                const now = frame.getBoundingClientRect().height;
+                if (Math.abs(height - now) < 4) {
+                    return;
+                }
+                stepsUp = height > now ? stepsUp + 1 : 0;
+                if (stepsUp > 10) {
+                    return;
+                }
+                frame.style.height = height + 'px';
+            };
+            const start = function () {
+                stepsUp = 0;
+                fit();
+                try {
+                    new ResizeObserver(fit).observe(frame.contentDocument.body || frame.contentDocument.documentElement);
+                } catch (error) {
+                    window.setInterval(fit, 1000);
+                }
+            };
+            frame.addEventListener('load', start);
+            // a frame that finished loading before this script ran
+            try {
+                if (frame.contentDocument && frame.contentDocument.readyState === 'complete' && frame.contentDocument.body) {
+                    start();
+                }
+            } catch (error) {
+                // a frame of another website: nothing to fit
+            }
+        });
+    });
+
+    // On a phone (a window narrower than 768 pixels, or a touch screen lower than 500 pixels: a phone held
+    // sideways) a frame of a fixed height is never higher than the part of the window between the bars that
+    // stay at its top and bottom (a sticky header, a cookie notice), less a little space, and at least 320
+    // pixels. A module that fills its frame then has its navigation in view, and the page does not scroll as
+    // well as the module. A limit, not a height: a lower frame and a package that sets the height of its frame
+    // itself are not changed. Larger screens keep the height of the content element; a frame that fits its
+    // content is never limited.
+    document.addEventListener('DOMContentLoaded', function () {
+        const frames = Array.prototype.slice.call(document.querySelectorAll('iframe.scorm-player-frame:not([data-scorm-fit-content])'));
+        if (frames.length === 0 || !window.matchMedia) {
+            return;
+        }
+        const phone = window.matchMedia('(max-width: 767.98px), (pointer: coarse) and (max-height: 500px)');
+        // the small viewport height: the window with the bars of a mobile browser shown, so that the limit
+        // does not change while they come and go during scrolling
+        const windowHeight = window.CSS && CSS.supports && CSS.supports('height', '100svh') ? '100svh' : '100vh';
+        // how far a bar that stays at the top (or the bottom) of the window reaches into it: a fixed or sticky
+        // element at that edge, as wide as half the window at least and not higher than a third of it (a bar,
+        // not a layer over the whole page)
+        const covered = function (atTop) {
+            const view = window.innerHeight;
+            let reach = 0;
+            let element = document.elementFromPoint(Math.floor(window.innerWidth / 2), atTop ? 2 : view - 3);
+            while (element && element.nodeType === 1) {
+                const position = window.getComputedStyle(element).position;
+                if (position === 'fixed' || position === 'sticky') {
+                    const box = element.getBoundingClientRect();
+                    if (box.height <= view / 3 && box.width >= window.innerWidth / 2) {
+                        if (atTop && box.top <= 2) {
+                            reach = Math.max(reach, box.bottom);
+                        } else if (!atTop && box.bottom >= view - 3) {
+                            reach = Math.max(reach, view - box.top);
+                        }
+                    }
+                }
+                element = element.parentElement;
+            }
+            return Math.ceil(reach);
+        };
+        let current = null;
+        const limit = function () {
+            const maxHeight = phone.matches ? 'max(320px, calc(' + windowHeight + ' - ' + (covered(true) + covered(false) + 16) + 'px))' : '';
+            if (maxHeight === current) {
+                return;
+            }
+            current = maxHeight;
+            frames.forEach(function (frame) {
+                frame.style.maxHeight = maxHeight;
+            });
+        };
+        // measured again when the window changes, and after a scroll or a click, as a bar may appear or go
+        // (a cookie notice that was accepted)
+        let queued = false;
+        const later = function () {
+            if (!queued) {
+                queued = true;
+                window.setTimeout(function () {
+                    queued = false;
+                    limit();
+                }, 100);
+            }
+        };
+        limit();
+        window.addEventListener('resize', limit);
+        window.addEventListener('load', limit);
+        window.addEventListener('scroll', later);
+        document.addEventListener('click', later);
+    });
+
+    // The link to go on after the package was completed (settings.link), with or without jQuery on the page
+    function lms3ShowNextLink() {
+        document.querySelectorAll('.scorm-next-link').forEach(function (element) {
+            element.style.display = '';
+        });
+    }
+</f:asset.script>
+
+<f:if condition="{package.version2004}">
+    <f:then>
+        <f:render partial="Scorm/Scorm2004" arguments="{_all}" />
+    </f:then>
+    <f:else>
+        <f:render partial="Scorm/Scorm12" arguments="{_all}" />
+    </f:else>
+</f:if>

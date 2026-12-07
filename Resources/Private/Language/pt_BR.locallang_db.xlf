@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" target-language="pt_BR" datatype="plaintext" original="EXT:lms3scormplayer/Resources/Private/Language/locallang_db.xlf" date="2026-12-04T11:04:53Z" product-name="lms3scormplayer">
+		<header/>
+		<body>
+			<trans-unit id="extension.title" resname="extension.title">
+				<source>SCORM player</source>
+				<target>Player SCORM</target>
+			</trans-unit>
+			<trans-unit id="tx_scormpackage_domain_model_scormpackage" resname="tx_scormpackage_domain_model_scormpackage">
+				<source>SCORM package</source>
+				<target>Pacote SCORM</target>
+			</trans-unit>
+			<trans-unit id="tx_scormpackage_domain_model_scormpackage.name" resname="tx_scormpackage_domain_model_scormpackage.name">
+				<source>Name of the package</source>
+				<target>Nome do pacote</target>
+			</trans-unit>
+			<trans-unit id="tx_scormpackage_domain_model_scormpackage.zip_file" resname="tx_scormpackage_domain_model_scormpackage.zip_file">
+				<source>SCORM package (ZIP file)</source>
+				<target>Pacote SCORM (arquivo ZIP)</target>
+			</trans-unit>
+			<trans-unit id="tx_scormpackage_domain_model_scormpackage.hidden" resname="tx_scormpackage_domain_model_scormpackage.hidden">
+				<source>Package can be played</source>
+				<target>O pacote pode ser reproduzido</target>
+			</trans-unit>
+			<trans-unit id="tx_scormpackage_domain_model_scormpackage.start_file" resname="tx_scormpackage_domain_model_scormpackage.start_file">
+				<source>Start file of the package</source>
+				<target>Arquivo inicial do pacote</target>
+			</trans-unit>
+			<trans-unit id="tx_scormpackage_domain_model_scormpackage.users" resname="tx_scormpackage_domain_model_scormpackage.users">
+				<source>Users</source>
+				<target>Usuários</target>
+			</trans-unit>
+			<trans-unit id="tx_scormpackage_domain_model_userscormpackage" resname="tx_scormpackage_domain_model_userscormpackage">
+				<source>Learner and SCORM package</source>
+				<target>Aluno e pacote SCORM</target>
+			</trans-unit>
+			<trans-unit id="tx_scormpackage_domain_model_userscormpackage.user" resname="tx_scormpackage_domain_model_userscormpackage.user">
+				<source>Learner</source>
+				<target>Aluno</target>
+			</trans-unit>
+			<trans-unit id="tx_scormpackage_domain_model_userscormpackage.package" resname="tx_scormpackage_domain_model_userscormpackage.package">
+				<source>SCORM package</source>
+				<target>Pacote SCORM</target>
+			</trans-unit>
+			<trans-unit id="tx_scormpackage_domain_model_userscormpackage.completed" resname="tx_scormpackage_domain_model_userscormpackage.completed">
+				<source>Completed</source>
+				<target>Concluído</target>
+			</trans-unit>
+			<trans-unit id="tx_scormpackage_domain_model_userscormpackage.completed_at" resname="tx_scormpackage_domain_model_userscormpackage.completed_at">
+				<source>Completed at</source>
+				<target>Concluído em</target>
+			</trans-unit>
+			<trans-unit id="tx_scormpackage_domain_model_userscormpackage.progress" resname="tx_scormpackage_domain_model_userscormpackage.progress">
+				<source>Progress</source>
+				<target>Progresso</target>
+			</trans-unit>
+			<trans-unit id="tx_scormpackage_domain_model_userscormpackage.completion_status" resname="tx_scormpackage_domain_model_userscormpackage.completion_status">
+				<source>Completion status the package reported</source>
+				<target>Status de conclusão informado pelo pacote</target>
+			</trans-unit>
+			<trans-unit id="tx_scormpackage_domain_model_userscormpackage.success_status" resname="tx_scormpackage_domain_model_userscormpackage.success_status">
+				<source>Passed or failed, as the package reported</source>
+				<target>Aprovado ou reprovado, conforme informado pelo pacote</target>
+			</trans-unit>
+			<trans-unit id="tx_scormpackage_domain_model_userscormpackage.score_raw" resname="tx_scormpackage_domain_model_userscormpackage.score_raw">
+				<source>Score</source>
+				<target>Pontuação</target>
+			</trans-unit>
+			<trans-unit id="tx_scormpackage_domain_model_userscormpackage.score_min" resname="tx_scormpackage_domain_model_userscormpackage.score_min">
+				<source>Lowest possible score</source>
+				<target>Menor pontuação possível</target>
+			</trans-unit>
+			<trans-unit id="tx_scormpackage_domain_model_userscormpackage.score_max" resname="tx_scormpackage_domain_model_userscormpackage.score_max">
+				<source>Highest possible score</source>
+				<target>Maior pontuação possível</target>
+			</trans-unit>
+			<trans-unit id="tx_scormpackage_domain_model_userscormpackage.score_scaled" resname="tx_scormpackage_domain_model_userscormpackage.score_scaled">
+				<source>Score between -1 and 1</source>
+				<target>Pontuação entre -1 e 1</target>
+			</trans-unit>
+			<trans-unit id="tx_scormpackage_domain_model_userscormpackage.time_spent" resname="tx_scormpackage_domain_model_userscormpackage.time_spent">
+				<source>Time spent, in seconds</source>
+				<target>Tempo gasto, em segundos</target>
+			</trans-unit>
+			<trans-unit id="tx_scormpackage_domain_model_userscormpackage.last_access" resname="tx_scormpackage_domain_model_userscormpackage.last_access">
+				<source>Last save</source>
+				<target>Último salvamento</target>
+			</trans-unit>
+			<trans-unit id="tx_lms3scormplayer_scormplayeriframe.name" resname="tx_lms3scormplayer_scormplayeriframe.name">
+				<source>LMS3: SCORM player</source>
+				<target>LMS3: Player SCORM</target>
+			</trans-unit>
+			<trans-unit id="tx_lms3scormplayer_scormplayeriframe.description" resname="tx_lms3scormplayer_scormplayeriframe.description">
+				<source>Plays a SCORM package (SCORM 1.2 or 2004) on the page, for logged-in learners or guests, and remembers where learners stopped and how far they got.</source>
+				<target>Reproduz um pacote SCORM (SCORM 1.2 ou 2004) na página, para alunos logados ou convidados, e lembra onde os alunos pararam e até onde chegaram.</target>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

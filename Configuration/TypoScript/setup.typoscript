@@ -1,0 +1,53 @@
+plugin.tx_lms3scormplayer_scormplayeriframe {
+    view {
+        # 0: the templates of the extension. 1: the folders of the constants, the same ones unless a site
+        # names its own. A site can add folders with higher numbers; the highest number is looked at first.
+        templateRootPaths.0 = EXT:lms3scormplayer/Resources/Private/Templates/
+        templateRootPaths.1 = {$plugin.tx_lms3scormplayer_scormplayeriframe.view.templateRootPath}
+        partialRootPaths.0 = EXT:lms3scormplayer/Resources/Private/Partials/
+        partialRootPaths.1 = {$plugin.tx_lms3scormplayer_scormplayeriframe.view.partialRootPath}
+        layoutRootPaths.0 = EXT:lms3scormplayer/Resources/Private/Layouts/
+        layoutRootPaths.1 = {$plugin.tx_lms3scormplayer_scormplayeriframe.view.layoutRootPath}
+    }
+    persistence {
+        storagePid = {$plugin.tx_lms3scormplayer_scormplayeriframe.persistence.storagePid}
+    }
+    features {
+        #skipDefaultArguments = 1
+        # if set to 1, the enable fields are ignored in BE context
+        ignoreAllEnableFieldsInBe = 0
+        # Should be on by default, but can be disabled if all action in the plugin are uncached
+        requireCHashArgumentForActionArguments = 1
+    }
+    mvc {
+        #callDefaultActionIfActionCantBeResolved = 1
+    }
+    # An element whose fields are empty keeps what TypoScript sets for all players
+    ignoreFlexFormSettingsIfEmpty = link,linkLabel,frameHeight
+    settings {
+        extractedScormPackagesPath = {$plugin.tx_lms3scormplayer_scormplayeriframe.settings.extractedScormPackagesPath}
+        iframeDomain = {$plugin.tx_lms3scormplayer_scormplayeriframe.settings.iframeDomain}
+    }
+}
+
+# The AJAX plugin saves the progress and has to find the extracted package as well
+plugin.tx_lms3scormplayer_scormplayerajax.settings < plugin.tx_lms3scormplayer_scormplayeriframe.settings
+
+scormajax_page = PAGE
+scormajax_page {
+    typeNum = 1776776
+    10 = USER
+    10.userFunc = TYPO3\CMS\Extbase\Core\Bootstrap->run
+    10.extensionName = Lms3scormplayer
+    10.pluginName = ScormPlayerAjax
+    10.vendorName = LMS3
+
+   config {
+      disableAllHeaderCode = 1
+      additionalHeaders = Content-type:application/json
+      xhtml_cleaning = 0
+      debug = 0
+      no_cache = 1
+      admPanel = 0
+   }
+}
