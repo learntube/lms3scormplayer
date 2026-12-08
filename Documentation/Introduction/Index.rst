@@ -137,3 +137,17 @@ Frontend users
     :guilabel:`All visitors (logged-in learners saved, everyone else as a
     guest)`: frontend users (`fe_users`) and a way for them to log in. The player reads the fields `first_name`
     and `last_name` of the user.
+
+..  _introduction-scorm-tools:
+
+The SCORM Tools for TYPO3 Ecosystem
+===================================
+
+The **SCORM Player** is part of the modular **SCORM Tools for TYPO3** series
+developed by **LEARNTUBE GmbH** for the **LMS3 E-Learning Management System**:
+
+*   **SCORM Player** – Standalone playback of SCORM 1.2 & 2004 learning
+    packages (`Live Demo <https://www.lms3scorm.com/scorm-player>`__)
+*   **Additional SCORM Extensions & LMS3** – Reporting, course management,
+    and full e-learning workflows for TYPO3
+    (`Overview at www.lms3scorm.com <https://www.lms3scorm.com/>`__)
