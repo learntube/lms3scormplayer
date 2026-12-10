@@ -96,11 +96,14 @@ class ScormPlayerController extends ActionController
         ]);
 
         // Height of the frame: the element's setting (1024 pixels without one), and whether it follows the
-        // height of the module (Partials/Scorm/JavaScript.html)
+        // height of the module (Partials/Scorm/JavaScript.html). Display: '' in the content column, 'wide' across
+        // the whole window, 'overlay' over the whole window after a button (the frame fills it, no height)
         $height = (int)($this->settings['frameHeight'] ?? 0);
+        $display = in_array($this->settings['display'] ?? '', ['wide', 'overlay'], true) ? $this->settings['display'] : '';
         $this->view->assign('frame', [
             'height' => $height >= 200 && $height <= 3000 ? $height : 1024,
-            'fitContent' => (bool)(int)($this->settings['fitContent'] ?? 0),
+            'fitContent' => $display !== 'overlay' && (bool)(int)($this->settings['fitContent'] ?? 0),
+            'display' => $display,
         ]);
 
         // Shown instead of the player: "login" a player for learners and nobody is logged in, "package" the
@@ -157,6 +160,7 @@ class ScormPlayerController extends ActionController
 
             $lastLessonLocation = '';
             $suspendData = '';
+            $completedBefore = false;
 
             // Determine Runtime Mode
             switch ($runtimeMode) {
@@ -204,6 +208,9 @@ class ScormPlayerController extends ActionController
                 default:
                     break;
             }
+
+            // a saved place of a module not completed yet: the button of the full screen display says "continue"
+            $this->view->assign('resume', !$completedBefore && ($lastLessonLocation !== '' || $suspendData !== ''));
 
             // Prevent browser cache
             $startFile = $startFile . '?token=' . time() . '-' . mt_rand(1111, 9999);

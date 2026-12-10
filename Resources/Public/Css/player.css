@@ -1,0 +1,63 @@
+/*
+ * The displays of the SCORM player other than the frame in the content column (field "Display" of the content
+ * element, Templates/ScormPlayer/Show.html). Loaded only for them. The script is in Partials/Scorm/JavaScript.html.
+ */
+
+/* Full width of the window: the frame leaves the content column of the theme and reaches from the left edge of the
+   window to the right one, so that the scroll bar of a module that scrolls inside is where the scroll bar of the
+   page is. The script sets how far the column is from the left edge (--lms3scorm-left) and how wide the window is
+   without the scroll bar of the page (--lms3scorm-window); without them the column is taken to be in the middle.
+   How wide the content of the module is, the module decides. !important: the frame has the classes "col"
+   (max-width: 100%) and "m-0" (margin: 0 !important) of Bootstrap. */
+.scorm-player-frame--wide {
+    display: block;
+    box-sizing: border-box;
+    width: var(--lms3scorm-window, 100vw) !important;
+    max-width: none !important;
+    margin-left: calc(-1 * var(--lms3scorm-left, (50vw - 50%))) !important;
+    margin-right: 0 !important;
+}
+
+/* Full screen: the module in a modal dialog over the whole window, a bar with the button to close it on top */
+.scorm-player-overlay {
+    box-sizing: border-box;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background: #ffffff;
+}
+.scorm-player-overlay[open] {
+    display: flex;
+    flex-direction: column;
+}
+.scorm-player-overlay::backdrop {
+    background: #ffffff;
+}
+.scorm-player-overlay-bar {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: flex-end;
+    padding: 6px 8px;
+    border-bottom: 1px solid #dee2e6;
+}
+/* on the right, whatever margins the theme gives its buttons */
+.scorm-player-overlay-bar .scorm-player-close {
+    margin: 0;
+}
+/* basis 0: a module that sets the height of its frame itself (the LMS3 SCORM Creator) does not change it */
+.scorm-player-frame--overlay {
+    display: block;
+    flex: 1 1 0;
+    width: 100%;
+    min-height: 0;
+}
+/* the page behind the module does not scroll */
+html.scorm-player-overlay-open {
+    overflow: hidden;
+}

@@ -300,111 +300,224 @@
         });
     }
 
-    // "Fit the height to the content": the frame follows the height of the module, at least 300 pixels. Only
-    // for a module of this website (the browser does not let a page look into a frame of another one). A module
-    // that grows with its frame (100vh and a margin) would grow without end: after ten steps up in a row the
-    // frame stays as it is.
+    // How far a bar that stays at the top (or the bottom) of the window reaches into it: a fixed or sticky element
+    // at that edge, as wide as half the window at least and not higher than a third of it (a bar, not a layer over
+    // the whole page)
+    function lms3Covered(atTop) {
+        const view = window.innerHeight;
+        let reach = 0;
+        let element = document.elementFromPoint(Math.floor(window.innerWidth / 2), atTop ? 2 : view - 3);
+        while (element && element.nodeType === 1) {
+            const position = window.getComputedStyle(element).position;
+            if (position === 'fixed' || position === 'sticky') {
+                const box = element.getBoundingClientRect();
+                if (box.height <= view / 3 && box.width >= window.innerWidth / 2) {
+                    if (atTop && box.top <= 2) {
+                        reach = Math.max(reach, box.bottom);
+                    } else if (!atTop && box.bottom >= view - 3) {
+                        reach = Math.max(reach, view - box.top);
+                    }
+                }
+            }
+            element = element.parentElement;
+        }
+        return Math.ceil(reach);
+    }
+
+    // "Fit the height to the content": the frame is as high as the module, at least 300 pixels, and the page
+    // scrolls instead of the module. Only for a module of this website (the browser does not let a page look into
+    // a frame of another one). Measured where the module is: in the frame that fills the start file, when there is
+    // one (Rise). A module that scrolls like a web page needs the height of its content. A module as high as its
+    // frame that scrolls a part of it (the pages between the bars of the LMS3 SCORM Creator, a lesson of Rise)
+    // needs what that part hides. Slides that scale to the frame (Storyline, Captivate, iSpring) hide nothing and
+    // keep the height of the element.
+
+    // The window of a frame that fills the document, and of a frame that fills that one, as far as this page may
+    // look into them
+    function lms3ModuleWindow(win) {
+        for (let depth = 0; depth < 3; depth++) {
+            let inner = null;
+            win.document.querySelectorAll('iframe, frame').forEach(function (element) {
+                const box = element.getBoundingClientRect();
+                if (box.width >= win.innerWidth * 0.9 && box.height >= win.innerHeight * 0.9) {
+                    inner = element;
+                }
+            });
+            // none, or one of another website
+            if (inner === null || !inner.contentDocument || !inner.contentDocument.body) {
+                return win;
+            }
+            win = inner.contentWindow;
+        }
+        return win;
+    }
+
+    // How many pixels the module in a window needs beyond the height of the window, fewer than none when it needs
+    // less room. A part of the module that scrolls lets the page scroll on: a module may keep the scrolling to
+    // itself (overscroll-behavior: the LMS3 SCORM Creator does), and the mouse wheel over it would not move the
+    // page, although that part no longer scrolls once the frame fits.
+    function lms3MissingHeight(win) {
+        const root = win.document.documentElement;
+        const body = win.document.body;
+        // the lowest point of the children of an element, with their margins (a child that is not shown has no box)
+        const lowest = function (element, start) {
+            let bottom = start;
+            Array.prototype.forEach.call(element.children, function (child) {
+                const box = child.getBoundingClientRect();
+                if (box.width > 0 || box.height > 0) {
+                    bottom = Math.max(bottom, box.bottom + parseFloat(win.getComputedStyle(child).marginBottom));
+                }
+            });
+            return bottom;
+        };
+        // a page: the body, with what is placed in the window instead (Captivate), or what the document scrolls
+        let content = win.scrollY + lowest(body, body.getBoundingClientRect().bottom + parseFloat(win.getComputedStyle(body).marginBottom));
+        if (root.scrollHeight > root.clientHeight + 1) {
+            content = Math.max(content, root.scrollHeight);
+        }
+        if (Math.abs(content - root.clientHeight) > 1) {
+            return Math.ceil(content - root.clientHeight);
+        }
+        // a module as high as the window: the part in the middle that scrolls, half as high as the window at least
+        let element = win.document.elementFromPoint(root.clientWidth / 2, root.clientHeight / 2);
+        while (element && element !== body && element !== root) {
+            const style = win.getComputedStyle(element);
+            if (/^(auto|scroll)$/.test(style.overflowY) && element.clientHeight >= root.clientHeight / 2) {
+                if (element.style.overscrollBehavior !== 'auto') {
+                    element.style.overscrollBehavior = 'auto';
+                }
+                // the start of its content, scrolled or not
+                const top = element.getBoundingClientRect().top + element.clientTop - element.scrollTop;
+                let height = lowest(element, top + parseFloat(style.paddingTop)) + parseFloat(style.paddingBottom) - top;
+                if (element.scrollHeight > element.clientHeight + 1) {
+                    height = Math.max(height, element.scrollHeight);
+                }
+                return Math.ceil(height - element.clientHeight);
+            }
+            element = element.parentElement;
+        }
+        return 0;
+    }
+
+    // Measured twice a second: a module changes its height without telling (a page of its own, an answer, a picture
+    // that loaded). A module that grows with its frame (a part as high as the window) would make the frame grow
+    // without end: when the frame grew twice in a row and the module missed as much as before or more, the frame
+    // goes back to the height before, and what the module misses there is taken as its own, until it is loaded
+    // again. A lesson of Rise then fits all the same, a module made of pages as high as the window (100vh) keeps
+    // the height of the element.
     document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('iframe[data-scorm-fit-content]').forEach(function (frame) {
-            let stepsUp = 0;
+            // how much the frame grew last time, the height before, how often in a row that did not help, and the
+            // pixels the module misses with any height
+            let grown = 0;
+            let before = 0;
+            let strikes = 0;
+            let tolerance = 0;
+            let watched = null;
+            // min and max as well: a module that sets the height of its frame itself (the LMS3 SCORM Creator takes
+            // the height of the window) does not change it
+            const setHeight = function (height) {
+                frame.style.height = height;
+                frame.style.minHeight = height;
+                frame.style.maxHeight = height;
+            };
+            // the module shows another page of its own: the start of the frame comes into view when the page is
+            // scrolled past it
+            const toStart = function () {
+                const top = frame.getBoundingClientRect().top - lms3Covered(true);
+                if (top < 0) {
+                    window.scrollBy(0, top - 16);
+                }
+            };
             const fit = function () {
-                let root = null;
+                // in fullscreen the frame is as high as the screen, whatever the module needs
+                if (document.fullscreenElement || document.webkitFullscreenElement) {
+                    return;
+                }
+                let win = null;
                 try {
-                    root = frame.contentDocument ? frame.contentDocument.documentElement : null;
+                    win = lms3ModuleWindow(frame.contentWindow);
+                    if (!win.document.body || win.location.href === 'about:blank') {
+                        return;
+                    }
                 } catch (error) {
+                    // a frame of another website: nothing to fit
                     return;
                 }
-                if (root === null) {
+                if (win !== watched) {
+                    watched = win;
+                    win.addEventListener('hashchange', toStart);
+                    if (win.LMS3Shell && typeof win.LMS3Shell.on === 'function') {
+                        win.LMS3Shell.on('pagechange', toStart);
+                    }
+                }
+                const missing = lms3MissingHeight(win);
+                if (missing > -4 && missing < tolerance + 4) {
+                    grown = 0;
+                    strikes = 0;
                     return;
                 }
-                // the height of the content: the body with its margins (the document itself is never lower than
-                // the frame, so it could only grow)
-                const body = frame.contentDocument.body;
-                let content = root.scrollHeight;
-                if (body) {
-                    const style = frame.contentWindow.getComputedStyle(body);
-                    content = Math.ceil(body.getBoundingClientRect().height + parseFloat(style.marginTop) + parseFloat(style.marginBottom));
-                }
-                const height = Math.max(300, content);
                 const now = frame.getBoundingClientRect().height;
-                if (Math.abs(height - now) < 4) {
-                    return;
+                if (missing > 0 && grown > 0 && missing >= grown - 4) {
+                    strikes++;
+                    if (strikes > 1) {
+                        grown = 0;
+                        strikes = 0;
+                        tolerance = missing;
+                        setHeight(before + 'px');
+                        return;
+                    }
+                } else {
+                    strikes = 0;
+                    before = now;
                 }
-                stepsUp = height > now ? stepsUp + 1 : 0;
-                if (stepsUp > 10) {
-                    return;
-                }
-                frame.style.height = height + 'px';
+                const height = Math.max(300, Math.round(now + missing));
+                grown = Math.max(0, height - now);
+                setHeight(height + 'px');
             };
-            const start = function () {
-                stepsUp = 0;
+            frame.addEventListener('load', function () {
+                grown = 0;
+                strikes = 0;
+                tolerance = 0;
                 fit();
-                try {
-                    new ResizeObserver(fit).observe(frame.contentDocument.body || frame.contentDocument.documentElement);
-                } catch (error) {
-                    window.setInterval(fit, 1000);
-                }
-            };
-            frame.addEventListener('load', start);
-            // a frame that finished loading before this script ran
-            try {
-                if (frame.contentDocument && frame.contentDocument.readyState === 'complete' && frame.contentDocument.body) {
-                    start();
-                }
-            } catch (error) {
-                // a frame of another website: nothing to fit
-            }
+                toStart();
+            });
+            window.setInterval(fit, 500);
+            fit();
         });
     });
 
-    // On a phone (a window narrower than 768 pixels, or a touch screen lower than 500 pixels: a phone held
-    // sideways) a frame of a fixed height is never higher than the part of the window between the bars that
-    // stay at its top and bottom (a sticky header, a cookie notice), less a little space, and at least 320
-    // pixels. A module that fills its frame then has its navigation in view, and the page does not scroll as
-    // well as the module. A limit, not a height: a lower frame and a package that sets the height of its frame
-    // itself are not changed. Larger screens keep the height of the content element; a frame that fits its
-    // content is never limited.
+    // A frame of a fixed height is never higher than the part of the window between the bars that stay at its top
+    // and bottom (a sticky header, a cookie notice), less a little space, and at least 320 pixels: on a phone (a
+    // window narrower than 768 pixels, or a touch screen lower than 500 pixels: a phone held sideways), and on every
+    // screen for a frame across the whole window, as nothing beside it scrolls the page. A module that fills its
+    // frame then has its navigation in view, and the page does not scroll as well as the module. A limit, not a
+    // height: a lower frame and a package that sets the height of its frame itself are not changed. Other frames on
+    // larger screens keep the height of the content element; a frame that fits its content, or fills the window
+    // (full screen), is never limited.
     document.addEventListener('DOMContentLoaded', function () {
-        const frames = Array.prototype.slice.call(document.querySelectorAll('iframe.scorm-player-frame:not([data-scorm-fit-content])'));
+        const frames = Array.prototype.slice.call(document.querySelectorAll('iframe.scorm-player-frame:not([data-scorm-fit-content]):not(.scorm-player-frame--overlay)'));
         if (frames.length === 0 || !window.matchMedia) {
             return;
         }
         const phone = window.matchMedia('(max-width: 767.98px), (pointer: coarse) and (max-height: 500px)');
+        const wide = function (frame) {
+            return frame.classList.contains('scorm-player-frame--wide');
+        };
         // the small viewport height: the window with the bars of a mobile browser shown, so that the limit
         // does not change while they come and go during scrolling
         const windowHeight = window.CSS && CSS.supports && CSS.supports('height', '100svh') ? '100svh' : '100vh';
-        // how far a bar that stays at the top (or the bottom) of the window reaches into it: a fixed or sticky
-        // element at that edge, as wide as half the window at least and not higher than a third of it (a bar,
-        // not a layer over the whole page)
-        const covered = function (atTop) {
-            const view = window.innerHeight;
-            let reach = 0;
-            let element = document.elementFromPoint(Math.floor(window.innerWidth / 2), atTop ? 2 : view - 3);
-            while (element && element.nodeType === 1) {
-                const position = window.getComputedStyle(element).position;
-                if (position === 'fixed' || position === 'sticky') {
-                    const box = element.getBoundingClientRect();
-                    if (box.height <= view / 3 && box.width >= window.innerWidth / 2) {
-                        if (atTop && box.top <= 2) {
-                            reach = Math.max(reach, box.bottom);
-                        } else if (!atTop && box.bottom >= view - 3) {
-                            reach = Math.max(reach, view - box.top);
-                        }
-                    }
-                }
-                element = element.parentElement;
-            }
-            return Math.ceil(reach);
-        };
         let current = null;
         const limit = function () {
-            const maxHeight = phone.matches ? 'max(320px, calc(' + windowHeight + ' - ' + (covered(true) + covered(false) + 16) + 'px))' : '';
-            if (maxHeight === current) {
+            const room = phone.matches || frames.some(wide)
+                ? 'max(320px, calc(' + windowHeight + ' - ' + (lms3Covered(true) + lms3Covered(false) + 16) + 'px))'
+                : '';
+            if (phone.matches + room === current) {
                 return;
             }
-            current = maxHeight;
+            current = phone.matches + room;
             frames.forEach(function (frame) {
-                frame.style.maxHeight = maxHeight;
+                frame.style.maxHeight = phone.matches || wide(frame) ? room : '';
             });
         };
         // measured again when the window changes, and after a scroll or a click, as a bar may appear or go
@@ -424,6 +537,87 @@
         window.addEventListener('load', limit);
         window.addEventListener('scroll', later);
         document.addEventListener('click', later);
+    });
+
+    // "Full width of the window": how far the content column is from the left edge of the window, and how wide the
+    // window is without the scroll bar of the page, for Resources/Public/Css/player.css. Measured again whenever the
+    // page changes its size (a scroll bar that appears, too).
+    document.addEventListener('DOMContentLoaded', function () {
+        const frames = document.querySelectorAll('iframe.scorm-player-frame--wide');
+        if (frames.length === 0) {
+            return;
+        }
+        const place = function () {
+            frames.forEach(function (frame) {
+                const column = frame.parentElement;
+                const style = window.getComputedStyle(column);
+                const left = column.getBoundingClientRect().left + parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth);
+                frame.style.setProperty('--lms3scorm-left', left + 'px');
+                frame.style.setProperty('--lms3scorm-window', document.documentElement.clientWidth + 'px');
+            });
+        };
+        place();
+        if (window.ResizeObserver) {
+            new ResizeObserver(place).observe(document.documentElement);
+        } else {
+            window.addEventListener('resize', place);
+        }
+    });
+
+    // "Full screen": the button opens the module in a dialog over the whole window, and only then is the package
+    // loaded. The runtime of this page serves it as any other frame. Closing the dialog (the button or Escape) saves
+    // the place and the results and loads the page again: the progress and the link to go on are those of now, and
+    // the session of the package ends as on leaving the page (lms3EndSessionOnLeave).
+    document.addEventListener('DOMContentLoaded', function () {
+        const overlay = document.querySelector('dialog.scorm-player-overlay');
+        const open = document.querySelector('.scorm-player-open');
+        if (overlay === null || open === null || typeof overlay.showModal !== 'function') {
+            return;
+        }
+        const frame = overlay.querySelector('iframe');
+        open.addEventListener('click', function () {
+            if (!frame.getAttribute('src')) {
+                // the time with the module counts from here
+                lms3Visit.inFront = 0;
+                lms3Visit.inFrontSince = document.visibilityState === 'visible' ? Date.now() : null;
+                frame.setAttribute('src', frame.getAttribute('data-src'));
+            }
+            document.documentElement.classList.add('scorm-player-overlay-open');
+            overlay.showModal();
+            // the whole screen where the browser allows it, else (an iPhone, for one) the whole window: the page
+            // goes to the screen (a dialog itself can't), the dialog fills it. Leaving the screen (Escape) keeps
+            // the dialog open, closing the dialog leaves the screen
+            const page = document.documentElement;
+            const fullscreen = page.requestFullscreen || page.webkitRequestFullscreen;
+            if (fullscreen) {
+                try {
+                    const request = fullscreen.call(page);
+                    if (request && typeof request.catch === 'function') {
+                        request.catch(function () {});
+                    }
+                } catch (e) {}
+            }
+        });
+        overlay.querySelector('.scorm-player-close').addEventListener('click', function () {
+            overlay.close();
+        });
+        overlay.addEventListener('close', function () {
+            if (document.fullscreenElement === document.documentElement) {
+                document.exitFullscreen().catch(function () {});
+            } else if (document.webkitFullscreenElement === document.documentElement) {
+                document.webkitExitFullscreen();
+            }
+            open.disabled = true;
+            const api = window.API_1484_11 || window.API;
+            const saved = api && api.isInitialized() ? api.lms3SaveNow() : Promise.resolve();
+            const reload = function () {
+                window.location.reload();
+            };
+            // at most three seconds
+            Promise.race([saved, new Promise(function (resolve) {
+                window.setTimeout(resolve, 3000);
+            })]).then(reload, reload);
+        });
     });
 
     // The link to go on after the package was completed (settings.link), with or without jQuery on the page

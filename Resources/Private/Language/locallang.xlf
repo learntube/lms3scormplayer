@@ -12,6 +12,15 @@
             <trans-unit id="player.next">
                 <source>Continue</source>
             </trans-unit>
+            <trans-unit id="player.open">
+                <source>Open the learning module</source>
+            </trans-unit>
+            <trans-unit id="player.continue">
+                <source>Continue the learning module</source>
+            </trans-unit>
+            <trans-unit id="player.close">
+                <source>Close</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

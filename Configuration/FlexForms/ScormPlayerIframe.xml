@@ -42,6 +42,29 @@
                         </config>
                         <description>LLL:EXT:lms3scormplayer/Resources/Private/Language/Backend.xlf:settings.scormpackage.runtimemode.description</description>
                     </settings.runtimemode>
+                    <settings.display>
+                        <label>LLL:EXT:lms3scormplayer/Resources/Private/Language/Backend.xlf:settings.scormpackage.display</label>
+                        <description>LLL:EXT:lms3scormplayer/Resources/Private/Language/Backend.xlf:settings.scormpackage.display.description</description>
+                        <config>
+                            <type>select</type>
+                            <renderType>selectSingle</renderType>
+                            <items type="array">
+                                <numIndex index="0" type="array">
+                                    <label>LLL:EXT:lms3scormplayer/Resources/Private/Language/Backend.xlf:settings.scormpackage.display.column</label>
+                                    <value></value>
+                                </numIndex>
+                                <numIndex index="1" type="array">
+                                    <label>LLL:EXT:lms3scormplayer/Resources/Private/Language/Backend.xlf:settings.scormpackage.display.wide</label>
+                                    <value>wide</value>
+                                </numIndex>
+                                <numIndex index="2" type="array">
+                                    <label>LLL:EXT:lms3scormplayer/Resources/Private/Language/Backend.xlf:settings.scormpackage.display.overlay</label>
+                                    <value>overlay</value>
+                                </numIndex>
+                            </items>
+                            <default></default>
+                        </config>
+                    </settings.display>
                     <settings.frameHeight>
                         <label>LLL:EXT:lms3scormplayer/Resources/Private/Language/Backend.xlf:settings.scormpackage.frameHeight</label>
                         <description>LLL:EXT:lms3scormplayer/Resources/Private/Language/Backend.xlf:settings.scormpackage.frameHeight.description</description>

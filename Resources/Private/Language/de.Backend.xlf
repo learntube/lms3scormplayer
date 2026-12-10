@@ -31,6 +31,26 @@
                 <source>All visitors (logged-in learners saved, everyone else as a guest)</source>
                 <target>Alle Besucher (Angemeldete gespeichert, alle anderen als Gäste)</target>
             </trans-unit>
+            <trans-unit id="settings.scormpackage.display" resname="settings.scormpackage.display">
+                <source>Display</source>
+                <target>Darstellung</target>
+            </trans-unit>
+            <trans-unit id="settings.scormpackage.display.description" resname="settings.scormpackage.display.description">
+                <source>Full width: the player reaches from edge to edge of the window and is at most as high as the window; how wide the content is, the module decides. Full screen: a button opens the module over the whole window; closing it loads the page again with the new progress.</source>
+                <target>Volle Breite: Der Player reicht von Rand zu Rand des Fensters und ist höchstens so hoch wie das Fenster; wie breit der Inhalt ist, bestimmt das Modul. Vollbild: Eine Schaltfläche öffnet das Modul über dem ganzen Fenster; beim Schließen wird die Seite mit dem neuen Fortschritt neu geladen.</target>
+            </trans-unit>
+            <trans-unit id="settings.scormpackage.display.column" resname="settings.scormpackage.display.column">
+                <source>In the content column</source>
+                <target>In der Inhaltsspalte</target>
+            </trans-unit>
+            <trans-unit id="settings.scormpackage.display.wide" resname="settings.scormpackage.display.wide">
+                <source>Full width of the window</source>
+                <target>Volle Breite des Fensters</target>
+            </trans-unit>
+            <trans-unit id="settings.scormpackage.display.overlay" resname="settings.scormpackage.display.overlay">
+                <source>Full screen, opened with a button</source>
+                <target>Vollbild, über eine Schaltfläche geöffnet</target>
+            </trans-unit>
             <trans-unit id="settings.scormpackage.frameHeight" resname="settings.scormpackage.frameHeight">
                 <source>Height of the player (pixels)</source>
                 <target>Höhe des Players (Pixel)</target>
@@ -44,8 +64,8 @@
                 <target>Höhe an den Inhalt anpassen</target>
             </trans-unit>
             <trans-unit id="settings.scormpackage.fitContent.description" resname="settings.scormpackage.fitContent.description">
-                <source>The player grows and shrinks with the module, at least 300 pixels. For modules that scroll like a web page. Modules that fill the window (most authoring tools) keep the height above. Only for packages served from this website.</source>
-                <target>Der Player wächst und schrumpft mit dem Modul, mindestens 300 Pixel. Für Module, die wie eine Webseite scrollen. Module, die das Fenster füllen (die meisten Autorenwerkzeuge), behalten die Höhe oben. Nur für Pakete, die von dieser Website ausgeliefert werden.</target>
+                <source>The player grows and shrinks with the module, at least 300 pixels, and the page scrolls instead of the module. For modules that scroll like a web page or scroll their pages between bars of their own (e.g. Rise, LMS3 SCORM Creator). Modules of slides that scale to the window (e.g. Storyline, Captivate) keep the height above. Only for packages served from this website.</source>
+                <target>Der Player wächst und schrumpft mit dem Modul, mindestens 300 Pixel, und die Seite scrollt statt des Moduls. Für Module, die wie eine Webseite scrollen oder ihre Seiten zwischen eigenen Leisten scrollen (z. B. Rise, LMS3 SCORM Creator). Module aus Folien, die sich dem Fenster anpassen (z. B. Storyline, Captivate), behalten die Höhe oben. Nur für Pakete, die von dieser Website ausgeliefert werden.</target>
             </trans-unit>
             <trans-unit id="settings.scormpackage.link" resname="settings.scormpackage.link">
                 <source>Link after completion</source>

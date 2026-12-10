@@ -95,7 +95,7 @@ Place the player on a page
     *   :guilabel:`Who uses the player`: choose who the package is for, see
         :ref:`The three modes <editor-modes>`.
     *   The other fields are optional, see
-        :ref:`Height and link <editor-frame-link>`.
+        :ref:`Display, height and link <editor-frame-link>`.
 
 #.  Save.
 
@@ -156,8 +156,8 @@ taken over: the learner starts with the data saved for the account.
 
 ..  _editor-frame-link:
 
-Height and link
-===============
+Display, height and link
+========================
 
 These fields of the content element are optional:
 
@@ -166,6 +166,29 @@ These fields of the content element are optional:
 
     -   :Field: Field
         :Description: What it does
+
+    -   :Field: :guilabel:`Display`
+        :Description:
+            :guilabel:`In the content column` (the default): the frame is
+            as wide as the content area of the page.
+            :guilabel:`Full width of the window`: the frame reaches from the
+            left edge of the window to the right one, and on every screen it
+            is at most as high as the window. A module that scrolls inside
+            has its scroll bar at the right edge of the window, where the
+            scroll bar of a page is. How wide the content of the module is,
+            the module decides.
+            :guilabel:`Full screen, opened with a button`: the page shows a
+            button, :guilabel:`Open the learning module` (:guilabel:`Continue
+            the learning module` when the learner stopped in the middle). It
+            opens the module over the whole screen, where the browser allows
+            it, else over the whole window, with :guilabel:`Close` above it.
+            Closing
+            saves the place and the results and loads the page again, with
+            the new progress. The package is only loaded when the learner
+            opens it. Height and :guilabel:`Fit the height to the content`
+            do not apply. See
+            :ref:`Full width of the window <limits-full-width>` and
+            :ref:`Full screen <limits-full-screen>`.
 
     -   :Field: :guilabel:`Height of the player (pixels)`
         :Description:
@@ -178,10 +201,13 @@ These fields of the content element are optional:
     -   :Field: :guilabel:`Fit the height to the content`
         :Description:
             The frame grows and shrinks with the module, at least 300
-            pixels. This suits modules that scroll like a web page. Most
-            authoring tools make modules that fill the window: such a
-            module keeps the height above. It works only for packages that
-            are served from this website, see
+            pixels, and the page scrolls instead of the module. This suits
+            modules that scroll like a web page, and modules that scroll
+            their pages between bars of their own, such as a lesson of Rise
+            or a module of the LMS3 SCORM Creator. Modules made of slides
+            that scale to the window (Storyline, Captivate, iSpring) keep
+            the height above. It works only for packages that are served
+            from this website, see
             :ref:`Fit the height to the content <limits-fit-content>`.
 
     -   :Field: :guilabel:`Link after completion`
@@ -204,25 +230,28 @@ What a learner sees
 ===================
 
 The package appears in a frame on the page. The frame is as wide as the
-content area. It is as high as the field
-:guilabel:`Height of the player (pixels)` says, 1024 pixels without a value,
-or it follows the module, see :ref:`Height and link <editor-frame-link>`.
+content area, or as the window, or the module opens over the whole window
+after a button, see :guilabel:`Display` in
+:ref:`Display, height and link <editor-frame-link>`. It is as high as the
+field :guilabel:`Height of the player (pixels)` says, 1024 pixels without a
+value, or it follows the module.
 
 On a phone (a window narrower than 768 pixels, or a touch screen lower than
 500 pixels, as a phone held sideways) a frame of a fixed height is at most as
 high as the window, less the bars that stay at the top and the bottom of the
 window (a sticky header, a cookie notice) and a little space, and at least 320
 pixels. A module that fills its frame then has its navigation in view, and the
-learner does not scroll the page and the module at once. A frame that follows
-the module keeps the height of the module.
+learner does not scroll the page and the module at once. A frame across the
+whole window has this limit on every screen, as nothing beside it scrolls the
+page. A frame that follows the module keeps the height of the module.
 
 Everything inside the frame comes from the package: its navigation, its
-sound, its questions. The player adds no buttons and no progress display of
-its own. The only addition is the
-:guilabel:`Link after completion` above the frame, when the content element
-has one. The frame allows fullscreen and autoplay, so that a video in the
-module (for example from YouTube or Vimeo) can go fullscreen and starts when
-the learner clicks it.
+sound, its questions. The player adds no navigation and no progress display
+of its own. The only additions are the :guilabel:`Link after completion`
+above the frame, when the content element has one, and the buttons to open
+and close the module in full screen. The frame allows fullscreen and
+autoplay, so that a video in the module (for example from YouTube or Vimeo)
+can go fullscreen and starts when the learner clicks it.
 
 When the learner comes back later, the package gets back the place where the
 learner stopped. Whether it continues there, asks first or starts again is

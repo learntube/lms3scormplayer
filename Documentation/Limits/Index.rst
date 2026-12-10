@@ -139,22 +139,90 @@ Fit the height to the content
 =============================
 
 With :guilabel:`Fit the height to the content` the script of the page reads
-the height of the module in the frame and sets the height of the frame to
-it, at least 300 pixels. It measures again whenever the module changes its
-size.
+how much room the module in the frame needs and sets the height of the frame
+to it, at least 300 pixels. It measures twice a second, as a module changes
+its height without telling (another page of its own, an answer, a picture
+that loaded).
 
 *   The browser lets the page look into the frame only when the package is
     served from the same website (protocol, host name and port). With a
     package from another address, for example through the setting
     :confval:`iframeDomain <settings-iframeDomain>`, the frame keeps the height
     of :guilabel:`Height of the player (pixels)`.
-*   Most authoring tools make modules that fill the window and scroll
-    inside. Such a module has no height of its own, and the frame keeps
-    the height of the content element.
-*   A module whose height depends on the height of the frame (100 percent of
-    the window plus a margin) would make the frame grow without end. After
-    ten steps up in a row the script stops and the frame keeps its height.
-    The next loading of the module starts the count again.
+*   A package whose start file only holds a frame that fills it (Rise,
+    SmartBuilder) is measured inside that frame.
+*   Many authoring tools make modules as high as their window that scroll a
+    part of it: the pages between the bars of the LMS3 SCORM Creator, a
+    lesson of Rise. The frame gets the height that part needs, so that it no
+    longer scrolls, and the page scrolls on from it with the mouse wheel. The
+    script allows this part to pass the scrolling on to the page
+    (``overscroll-behavior``), which the LMS3 SCORM Creator does not.
+*   Modules made of slides that scale to their window (Storyline, Captivate,
+    iSpring) have nothing that scrolls and keep the height of the content
+    element. A module with a fixed stage gets the height of the stage
+    (SmartBuilder: 563 pixels).
+*   When the module shows another page of its own (the LMS3 SCORM Creator,
+    the address of the frame changes as in Rise, or a new document loads) and
+    the page is scrolled past the start of the frame, the page scrolls back to
+    it.
+*   A module that grows with its frame (a part as high as the window) would
+    make the frame grow without end. When the frame grew twice in a row and
+    the module still misses as much as before or more, the frame goes back to
+    the height before, and what the module misses there is taken as its own
+    until the module loads again. A lesson of Rise (a part of it is at least
+    as high as the window) fits all the same, about 140 pixels short. A
+    module made of pages as high as the window (100vh) keeps the height of
+    the content element.
+*   In fullscreen the script does not measure.
+
+..  _limits-full-width:
+
+Full width of the window
+========================
+
+With :guilabel:`Display` set to :guilabel:`Full width of the window` the
+frame leaves the content column. The script measures how far the column is
+from the left edge of the window and how wide the window is without its
+scroll bar, and the style sheet of the player
+(:file:`Resources/Public/Css/player.css`) moves the frame to the left edge
+and makes it as wide as the window.
+
+*   The player does not change the content of the module. How wide the text
+    and the pictures of a module are, the module decides: Rise, Storyline,
+    Captivate and the reading width of the LMS3 SCORM Creator keep their
+    content in the middle at a width of their own. A module that stretches
+    its content to the whole width of its window (the LMS3 SCORM Creator with
+    the page width "full") does so across the whole window.
+*   An element around the content column that hides what overflows it
+    (``overflow: hidden``) cuts the frame off at its own edges.
+*   Without :guilabel:`Fit the height to the content` the frame is at most as
+    high as the window: nothing beside it scrolls the page, so a module that
+    scrolls inside has its navigation in view once the frame is in view.
+
+..  _limits-full-screen:
+
+Full screen
+===========
+
+With :guilabel:`Display` set to :guilabel:`Full screen, opened with a button`
+the module opens in a modal dialog (``<dialog>``) over the whole window. The
+runtime of the page serves it as any other frame: no second window, no popup
+blocker, the saves are the same.
+
+*   The button asks the browser for the whole screen (the page goes to the
+    screen, the dialog fills it). A browser that does not allow it, such as
+    Safari on the iPhone, keeps the whole window. Leaving the screen
+    (:kbd:`Escape`) keeps the dialog open; closing the dialog leaves it.
+*   The button says :guilabel:`Continue the learning module` when a place is
+    saved and the module is not completed yet.
+
+*   Closing the dialog saves the place and the results, waits for the answer
+    of the server (at most three seconds) and loads the page again. The
+    session of the package ends as on leaving the page.
+*   :kbd:`Escape` closes the dialog while the focus is on the page, for
+    example on :guilabel:`Close`. A key pressed inside the module belongs to
+    the module.
+*   The time spent with the module counts from the opening of the dialog.
 
 ..  _limits-one-player-per-page:
 

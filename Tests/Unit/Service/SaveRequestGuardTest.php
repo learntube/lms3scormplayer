@@ -4,18 +4,15 @@ declare(strict_types=1);
 
 namespace LMS3\Lms3scormplayer\Tests\Unit\Service;
 
-use Doctrine\DBAL\Result;
 use LMS3\Lms3scormplayer\Service\SaveRequestGuard;
-use LMS3\Lms3scormplayer\Service\ScormPackageService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use TYPO3\CMS\Core\Context\Context;
+use TYPO3\CMS\Core\Context\UserAspect;
 use TYPO3\CMS\Core\Crypto\HashService;
-use TYPO3\CMS\Core\Database\ConnectionPool;
-use TYPO3\CMS\Core\Database\Query\Expression\ExpressionBuilder;
-use TYPO3\CMS\Core\Database\Query\QueryBuilder;
-use TYPO3\CMS\Core\Database\Query\Restriction\FrontendRestrictionContainer;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Frontend\Authentication\FrontendUserAuthentication;
 
 /**
  * A save request is accepted for a package and a mode the page shows: by the token of the
@@ -42,9 +39,9 @@ final class SaveRequestGuardTest extends TestCase
     }
 
     #[Test]
-    public function theTokenOfTheAddressIsAcceptedWithoutLookingAtThePage(): void
+    public function theTokenOfTheAddressIsAccepted(): void
     {
-        $guard = $this->guard(null);
+        $guard = $this->guard();
 
         self::assertTrue($guard->isAllowed(5, 7, 'fe', $guard->token(5, 7, 'fe')));
         self::assertTrue($guard->isAllowed(5, 7, 'nonfe', $guard->token(5, 7, 'nonfe')));
@@ -64,7 +61,7 @@ final class SaveRequestGuardTest extends TestCase
     #[DataProvider('otherRequests')]
     public function aTokenCountsOnlyForItsPagePackageAndMode(int $page, int $package, string $mode): void
     {
-        $guard = $this->guard([]);
+        $guard = $this->guard();
 
         self::assertFalse($guard->isAllowed($page, $package, $mode, $guard->token(5, 7, 'fe')));
     }
@@ -72,7 +69,7 @@ final class SaveRequestGuardTest extends TestCase
     #[Test]
     public function aTokenOfAnotherInstallationDoesNotCount(): void
     {
-        $guard = $this->guard([]);
+        $guard = $this->guard();
         $token = $guard->token(5, 7, 'fe');
         $GLOBALS['TYPO3_CONF_VARS']['SYS']['encryptionKey'] = str_repeat('x', 96);
 
@@ -95,104 +92,41 @@ final class SaveRequestGuardTest extends TestCase
     #[DataProvider('incompleteRequests')]
     public function aRequestWithoutPagePackageOrModeIsRefused(int $page, int $package, string $mode): void
     {
-        $guard = $this->guard(null);
+        $guard = $this->guard();
 
         self::assertFalse($guard->isAllowed($page, $package, $mode, $guard->token($page, $package, $mode)));
     }
 
     #[Test]
-    public function withoutATokenAPlayerElementOnThePageDecides(): void
+    public function aRequestWithoutAValidTokenIsRefused(): void
     {
-        $elements = [self::element(3, 'nonfe'), self::element(7, 'fe')];
-
-        self::assertTrue($this->guard($elements)->isAllowed(5, 7, 'fe', ''));
-        self::assertTrue($this->guard($elements)->isAllowed(5, 3, 'nonfe', 'not-a-token'));
-        self::assertFalse($this->guard($elements)->isAllowed(5, 7, 'nonfe', ''));
-        self::assertFalse($this->guard($elements)->isAllowed(5, 3, 'fe', ''));
-        self::assertFalse($this->guard($elements)->isAllowed(5, 8, 'fe', ''));
-        self::assertFalse($this->guard([])->isAllowed(5, 7, 'fe', ''));
+        // also where the page has a player element with this package: the element may be hidden from the visitor
+        self::assertFalse($this->guard()->isAllowed(5, 7, 'fe', ''));
+        self::assertFalse($this->guard()->isAllowed(5, 7, 'nonfe', 'not-a-token'));
     }
 
     #[Test]
-    public function anElementForAllVisitorsPlaysInBothModes(): void
+    public function theTokenOfAnotherVisitorDoesNotCount(): void
     {
-        $elements = [self::element(7, 'all')];
+        $token = $this->guard(42)->token(5, 7, 'fe');
 
-        self::assertTrue($this->guard($elements)->isAllowed(5, 7, 'fe', ''));
-        self::assertTrue($this->guard($elements)->isAllowed(5, 7, 'nonfe', ''));
-        // "all" is no mode of a save: the player sends the mode it chose for the visitor
-        self::assertFalse($this->guard($elements)->isAllowed(5, 7, 'all', ''));
-        self::assertFalse($this->guard($elements)->isAllowed(5, 8, 'fe', ''));
-    }
-
-    #[Test]
-    public function anElementWithATranslationOfThePackageCounts(): void
-    {
-        // record 70 is a translation of package 7
-        self::assertTrue($this->guard([self::element(70, 'fe')], [70 => 7])->isAllowed(5, 7, 'fe', ''));
-        self::assertTrue($this->guard([self::element(7, 'fe')], [70 => 7])->isAllowed(5, 70, 'fe', ''));
-    }
-
-    #[Test]
-    public function anElementWithoutReadableSettingsDoesNotCount(): void
-    {
-        $elements = ['', '<broken', '<T3FlexForms><data></data></T3FlexForms>', self::element(0, 'fe')];
-
-        self::assertFalse($this->guard($elements)->isAllowed(5, 7, 'fe', ''));
-    }
-
-    private static function element(int $package, string $mode): string
-    {
-        return '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
-<T3FlexForms>
-    <data>
-        <sheet index="sDEF">
-            <language index="lDEF">
-                <field index="settings.scrompackage">
-                    <value index="vDEF">' . $package . '</value>
-                </field>
-                <field index="settings.runtimemode">
-                    <value index="vDEF">' . $mode . '</value>
-                </field>
-            </language>
-        </sheet>
-    </data>
-</T3FlexForms>';
+        self::assertTrue($this->guard(42)->isAllowed(5, 7, 'fe', $token));
+        self::assertFalse($this->guard(43)->isAllowed(5, 7, 'fe', $token));
+        self::assertFalse($this->guard()->isAllowed(5, 7, 'fe', $token));
     }
 
     /**
-     * @param list<string>|null $elementsOnPage settings of the player elements on the page, null: the page must not be read
-     * @param array<int, int> $translations package record => its record of the default language
+     * @param int $user the logged-in frontend user, 0: a guest
      */
-    private function guard(?array $elementsOnPage, array $translations = []): SaveRequestGuard
+    private function guard(int $user = 0): SaveRequestGuard
     {
-        $connectionPool = $this->createMock(ConnectionPool::class);
-        if ($elementsOnPage === null) {
-            $connectionPool->expects(self::never())->method('getQueryBuilderForTable');
-        } else {
-            $rows = array_map(static fn(string $flexForm): array => ['pi_flexform' => $flexForm], $elementsOnPage);
-            $rows[] = false;
-            $result = $this->createMock(Result::class);
-            $result->method('fetchAssociative')->willReturnOnConsecutiveCalls(...$rows);
-            $expressionBuilder = $this->createMock(ExpressionBuilder::class);
-            $expressionBuilder->method('eq')->willReturn('1=1');
-            $queryBuilder = $this->createMock(QueryBuilder::class);
-            $queryBuilder->method('select')->willReturnSelf();
-            $queryBuilder->method('from')->willReturnSelf();
-            $queryBuilder->method('where')->willReturnSelf();
-            $queryBuilder->method('expr')->willReturn($expressionBuilder);
-            $queryBuilder->method('createNamedParameter')->willReturn(':value');
-            $queryBuilder->method('executeQuery')->willReturn($result);
-            $connectionPool->method('getQueryBuilderForTable')->with('tt_content')->willReturn($queryBuilder);
-            // the restrictions of the frontend need the whole of TYPO3: the guard gets this one instead
-            GeneralUtility::addInstance(
-                FrontendRestrictionContainer::class,
-                $this->createMock(FrontendRestrictionContainer::class)
-            );
+        $context = new Context();
+        if ($user > 0) {
+            $frontendUser = $this->createMock(FrontendUserAuthentication::class);
+            $frontendUser->user = ['uid' => $user];
+            $context->setAspect('frontend.user', new UserAspect($frontendUser));
         }
-        $packages = $this->createMock(ScormPackageService::class);
-        $packages->method('defaultUid')->willReturnCallback(static fn(int $uid): int => $translations[$uid] ?? $uid);
 
-        return new SaveRequestGuard(new HashService(), $connectionPool, $packages);
+        return new SaveRequestGuard(new HashService(), $context);
     }
 }

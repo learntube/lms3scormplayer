@@ -16,7 +16,26 @@
             </div>
         </f:if>
 
-        <iframe class="col border-0 m-0 p-0 scorm-player-frame" frameborder="0" width="100%" height="{frame.height}px" src="{package.startFile}" allow="fullscreen; autoplay" title="{package.name}"{f:if(condition: frame.fitContent, then: ' data-scorm-fit-content="1"')}></iframe>
+        <f:if condition="{frame.display}">
+            <f:asset.css identifier="lms3scormplayer" href="EXT:lms3scormplayer/Resources/Public/Css/player.css" />
+        </f:if>
+        <f:if condition="{frame.display} == 'overlay'">
+            <f:then>
+                <f:comment>Full screen: the package is loaded once the learner opens it (data-src), see Partials/Scorm/JavaScript.html</f:comment>
+                <p class="scorm-player-start">
+                    <button type="button" class="btn btn-primary scorm-player-open"><f:translate key="{f:if(condition: resume, then: 'player.continue', else: 'player.open')}" /></button>
+                </p>
+                <dialog class="scorm-player-overlay" aria-label="{package.name}">
+                    <div class="scorm-player-overlay-bar">
+                        <button type="button" class="btn btn-secondary scorm-player-close"><f:translate key="player.close" /></button>
+                    </div>
+                    <iframe class="border-0 m-0 p-0 scorm-player-frame scorm-player-frame--overlay" frameborder="0" data-src="{package.startFile}" allow="fullscreen; autoplay" title="{package.name}"></iframe>
+                </dialog>
+            </f:then>
+            <f:else>
+                <iframe class="col border-0 m-0 p-0 scorm-player-frame{f:if(condition: '{frame.display} == \'wide\'', then: ' scorm-player-frame--wide')}" frameborder="0" width="100%" height="{frame.height}px" src="{package.startFile}" allow="fullscreen; autoplay" title="{package.name}"{f:if(condition: frame.fitContent, then: ' data-scorm-fit-content="1"')}></iframe>
+            </f:else>
+        </f:if>
         <f:render partial="Scorm/JavaScript" arguments="{_all}" />
     </f:else>
 </f:if>

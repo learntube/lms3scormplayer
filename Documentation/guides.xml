@@ -17,7 +17,7 @@
                confval-fields="Path"
     />
     <project title="LMS3 SCORM Player"
-             release="14.0.6"
+             release="14.1.0"
              version="14.0"
              copyright="since 2021 by Learntube GmbH"
     />
